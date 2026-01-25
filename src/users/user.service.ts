@@ -8,7 +8,7 @@ import { sendNotificationEmail } from "../utils/mailer/mailer.js";
     email: string;
     password:string;
     contact_phone: number;
-    role: 'admin' | 'user' |'banned'| 'staff';
+    role: 'ADMIN' | 'USER' |'BANNED';
     created_at?: Date;
     updated_at?: Date;
  }
@@ -83,13 +83,13 @@ export const registerUserService =async (
     last_name: string,
     email: string,
     contact_phone: number,
-    password: string
+    password: string,
  ):Promise<UserResponse |null>=>{
     const db=getDbPool();
     const query=`
-    INSERT INTO Users (first_name, last_name, email, contact_phone, password, role)
+    INSERT INTO Users (first_name, last_name, email, contact_phone, password,)
     OUTPUT INSERTED.*
-    VALUES (@first_name, @last_name, @email, @contact_phone, @password, 'user')
+    VALUES (@first_name, @last_name, @email, @contact_phone, @password, )
   `;
   const result= await db.request()
   .input("first_name",first_name)
@@ -97,6 +97,7 @@ export const registerUserService =async (
   .input("email",email)
   .input("contact_phone",contact_phone)
   .input("password",password)
+
   .query(query);
   const user=result.recordset[0] || null;
   if (user === null){

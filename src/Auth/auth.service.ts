@@ -7,7 +7,7 @@ interface UserResponse {
   email: string;
   password: string;
   contact_phone?: number | null;
-  role: "admin" | "user" | "banned";
+  role: "ADMIN" | "USER" | "BANNED";
   reset_token?: string | null;
   reset_token_expires?: Date | null;
   created_at?: Date;
@@ -29,7 +29,7 @@ export const registerUserService = async (
   const query = `
     INSERT INTO Users (first_name, last_name, email, contact_phone,  password, role)
     OUTPUT INSERTED.*
-    VALUES (@first_name, @last_name, @email, @contact_phone, @password, 'user')
+    VALUES (@first_name, @last_name, @email, @contact_phone, @password, 'USER')
   `;
 
   const result = await db.request()

@@ -13,8 +13,7 @@ interface UserPayLoad {
   first_name: string;
   last_name: string;
   email: string;
-  
-  role: "admin" | "user" | "banned";
+  role: "ADMIN" | "USER" | "BANNED";
 }
 
 // -----------------------
@@ -27,8 +26,8 @@ export const registerUser = async (c: Context) => {
       last_name: string;
       email: string;
       contact_phone: number;
-      address: string;
       password: string;
+      role:string
     };
 
     // Hash the password before saving
@@ -39,8 +38,8 @@ export const registerUser = async (c: Context) => {
       body.last_name,
       body.email,
       body.contact_phone,
-      body.password,
-     
+      hashedPassword,
+      
     );
 
     if (!user) {
@@ -89,7 +88,6 @@ export const loginUser = async (c: Context) => {
       first_name: user.first_name,
       last_name: user.last_name,
       email: user.email,
-     
       role: user.role,
     };
 

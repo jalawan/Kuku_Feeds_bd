@@ -21,12 +21,12 @@ export const getAllUsers =async( c:Context)=>{
 // get User by ID
 export const getUserById =async(c:Context)=>{
     const user_id =parseInt(c.req.param("user_id"))
-    // const authUser:any =c.get('user');
+    const authUser:any =c.get('user');
     try{
-        // // Allow if user is viewing their own profile or if user is admin
-        // if (authUser.user_id !== user_id && authUser.user_type !=='admin') {
-        //     return c.json ({error:'Access denied .Yoou can only view your own profile'},403)
-        // }
+        // Allow if user is viewing their own profile or if user is admin
+        if (authUser.user_id !== user_id && authUser.user_type !=='admin') {
+            return c.json ({error:'Access denied .Yoou can only view your own profile'},403)
+        }
         const result = await userService.getUserByIdService(user_id);
         if(result === null){
             return c.json({error:'User not Found'},404);
@@ -126,7 +126,7 @@ export const banUser = async (c: Context) => {
     const user = await userService.getUserByIdService(user_id);
     if (!user) return c.json({ success: false, message: "User not found" }, 404);
 
-    if (user.role === "banned") {
+    if (user.role === "BANNED") {
       return c.json({ success: false, message: "User already banned" });
     }
 

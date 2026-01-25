@@ -14,17 +14,23 @@ import paymentRoutes from './payments/payments.route.js'
 
 const app = new Hono()
 
+
+// Apply middlewares
+app.use('*', logger());
+
+
+
+//enable cors
+app.use(cors())
+
+
 app.get('/', (c) => {
   return c.text('Hello Hono!')
 })
 
-
-
-
 // Mount Routes
-app.route('/', userRoutes) 
-app.route('/users', userRoutes)
 app.route('/api',authRoutes)
+app.route('/api', userRoutes)
 app.route('/api',bookingRoutes)
 app.route('/api',orderRoutes)
 app.route('/api',orderItemRoutes)
@@ -34,12 +40,6 @@ app.route('/api',paymentRoutes)
 
 
 
-
-
-
-// Apply middlewares
-app.use('*', logger())
-app.use('*', cors())
 
 //404 handler
 app.notFound((c) =>

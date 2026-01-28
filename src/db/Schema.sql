@@ -18,24 +18,64 @@ VALUES
 ('Mary',' Wanjiku', 'mary@gmail.com', '0798765432', 'hashedpassword3', 'USER');
 
 SELECT* FROM Users
+UPDATE Users
+SET role = 'USER'
+WHERE user_id = 9; 
+SELECT password FROM Users;
+
+CREATE TABLE FeedDescription(
+    feedDesc_id INT IDENTITY(1,1) PRIMARY KEY,
+    feed_name VARCHAR(100) NOT NULL,
+    feed_type VARCHAR(10) CHECK (feed_type IN ('STARTER', 'GROWER', 'LAYER')) NOT NULL,
+    description TEXT,
+    imageURL NVARCHAR(255) 
+    created_at DATETIME DEFAULT GETDATE()
+);
+INSERT INTO FeedDescription (feed_name, feed_type,  description)
+VALUES
+('Broiler Starter 50kg', 'STARTER', 'For chicks 0–4 weeks'),
+('Broiler Grower 50kg', 'GROWER',  'For broilers 5–8 weeks'),
+('Layer Mash 50kg', 'LAYER',  'For egg-laying hens');
 
 CREATE TABLE Feeds (
     feed_id INT IDENTITY(1,1) PRIMARY KEY,
-    feed_name VARCHAR(100) NOT NULL,
-    feed_type VARCHAR(10) CHECK (feed_type IN ('STARTER', 'GROWER', 'LAYER')) NOT NULL,
+    feed_desc_id INT REFERENCES FeedDescription(feedDesc_id),
     price DECIMAL(10,2) NOT NULL,
     stock INT NOT NULL CHECK (stock >= 0),
-    description TEXT,
     is_active BIT DEFAULT 1,
     created_at DATETIME DEFAULT GETDATE()
 );
+SELECT *FROM Feeds
+
+ALTER TABLE Feeds
+ALTER COLUMN feed_desc_id INT NOT NULL;
 
 
-INSERT INTO Feeds (feed_name, feed_type, price, stock, description)
+ALTER TABLE Feeds
+DROP COLUMN feed_type
+ADD imageURL NVARCHAR(255) 
+
+ALTER TABLE Feeds
+DROP CONSTRAINT CK__Feeds__feed_type__6383C8BA;
+
+EXEC sp_help 'Feeds';
+
+
+
+SET FOREIGN_KEYS_CHECKS =0;
+DROP TABLE Order_items;
+DROP TABLE Bookings;
+DROP TABLE SupportingTickets ;
+DROP TABLE Feeds;
+
+
+SET FOREIGN_KEY_CHECKS =1;
+
+INSERT INTO Feeds (feed_desc_id, price, stock)
 VALUES
-('Broiler Starter 50kg', 'STARTER', 3200.00, 100, 'For chicks 0–4 weeks'),
-('Broiler Grower 50kg', 'GROWER', 3000.00, 80, 'For broilers 5–8 weeks'),
-('Layer Mash 50kg', 'LAYER', 2800.00, 120, 'For egg-laying hens');
+(1, 3200.00, 100),
+(2, 3000.00, 80),
+(3, 2800.00, 120);
 
 
 
@@ -55,7 +95,8 @@ CREATE TABLE Bookings (
         REFERENCES feeds(feed_id)
 );
 
-
+ALTER TABLE Bookings
+ADD total_amount INT 
 INSERT INTO Bookings (user_id, feed_id, quantity, status, expires_at)
 VALUES
 (2, 1, 5, 'PENDING', DATEADD(DAY, 2, GETDATE())),
@@ -118,3 +159,19 @@ CREATE TABLE Payments (
 INSERT INTO payments (order_id, amount, payment_method, payment_status, transaction_ref)
 VALUES
 (2, 28000.00, 'MPESA', 'SUCCESS', 'MPESA123456');
+
+
+CREATE TABLE SupportTickets (
+ticket_id INT IDENTITY PRIMARY KEY,
+user_id INT REFERENCES Users(user_id),
+subject NVARCHAR(255),
+ticket_description NVARCHAR(MAX),
+ticket_status NVARCHAR(50) DEFAULT 'Open',
+created_at DATETIME DEFAULT GETDATE(),
+updated_at DATETIME DEFAULT GETDATE(),
+booking_id INT NOT NULL REFERENCES Bookings(booking_id)
+);
+INSERT INTO SupportTickets (user_id,booking_id, subject, ticket_description )
+VALUES
+(1,2, 'Slow delivery process', 'Delivery took a bit too long'),
+(2,3, 'Billing Error', 'Incorrect feed amount charged');

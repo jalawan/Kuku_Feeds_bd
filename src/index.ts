@@ -10,6 +10,8 @@ import orderRoutes from './Orders/orders.routes.js'
 import orderItemRoutes from './OrderItems/orderitems.routes.js'
 import feedRoutes from './Feeds/feed.route.js'
 import paymentRoutes from './payments/payments.route.js'
+import supportTicketRoutes from './support -tickets/customer.route.js'
+import feedDescRoutes from './Feeddesc/feeddesc.route.js'
 
 
 const app = new Hono()
@@ -36,7 +38,8 @@ app.route('/api',orderRoutes)
 app.route('/api',orderItemRoutes)
 app.route('/api',feedRoutes)
 app.route('/api',paymentRoutes)
-// app.route('/api',bookingRoutes)
+app.route('/api',supportTicketRoutes)
+app.route('/api',feedDescRoutes)
 
 
 

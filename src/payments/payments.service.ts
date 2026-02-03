@@ -9,13 +9,12 @@ interface User {
   last_name: string;
   email: string;
   contact_phone?: string | null;
-  address?: string | null;
 }
 
 interface PaymentBooking {
     booking_id: number;
     user_id: number;
-    vehicle_id: number;
+    feed_id: number;
     booking_date: Date;
     return_date: Date;
     total_amount: number;
@@ -39,7 +38,7 @@ export const getAllPaymentsService = async (): Promise<any[]> => {
     const db = getDbPool();
     const query = `
         SELECT p.*, 
-               o.order_id AS b_order_id, b.user_id AS b_user_id, b.vehicle_id AS b_vehicle_id, b.booking_date, b.return_date, b.total_amount , b.booking_status,
+               o.order_id AS b_order_id, b.user_id AS b_user_id, b.feed_id AS b_feed_id, b.booking_date, b.return_date, b.total_amount , b.booking_status,
                u.user_id AS u_user_id, u.first_name AS u_first_name, u.last_name AS u_last_name, u.email AS u_email,u.contact_phone AS u_contact_phone
         FROM Payments p
         LEFT JOIN Orders o ON p.order_id = o.order_id
@@ -59,35 +58,36 @@ export const getAllPaymentsService = async (): Promise<any[]> => {
             address:row.u_address
         } : null;
 
-        const specs = row.vs_vehicleSpec_id ? {
-            vehicleSpec_id: row.vs_vehicleSpec_id,
-            manufacturer: row.manufacturer ?? null,
-            model: row.model ?? null,
+        const Desc = row.fd_feedDesc_id ? {
+            feedDesc_id: row.fd_feedDesc_id,
+            feed_name: row.feed_name ?? null,
+            feed_type: row.feed_type ?? null,
             transmission: row.transmission ?? null,
             year: row.year ?? null,
             fuel_type: row.fuel_type ?? null,
             engine_capacity: row.engine_capacity ?? null,
             seating_capacity: row.seating_capacity ?? null,
             color: row.color ?? null,
-            features: row.features ?? null,
+            description: row.description ?? null,
         } : null;
 
-        const vehicle = row.v_vehicle_id ? {
-            vehicle_id: row.v_vehicle_id,
-            vehicle_spec_id: row.v_vehicle_spec_id,
-            rental_rate: row.v_rental_rate,
-            availability: Boolean(row.v_availability),
-            specs,
+        const feed = row.f_feed_id ? {
+            feed_id: row.f_feed_id,
+            feed_desc_id: row.f_feed_desc_id,
+            stock:row.f.stock,
+            price: row.f_price,
+            is_active: Boolean(row.f_is_active),
+            Desc,
         } : null;
 
         const order = row.o_order_id ? {
             order_id: row.o_order_id,
             user_id: row.b_user_id,
-            vehicle_id: row.b_vehicle_id,
+            feed_id: row.b_feed_id,
             booking_date: row.booking_date,
             return_date: row.return_date,
             total_amount: row.total_amount,
-            vehicle,
+            feed,
             user,
         } : null;
 
@@ -113,15 +113,15 @@ export const getPaymentByIdService = async (
     const db = getDbPool();
     const query = `
         SELECT p.*, 
-               b.booking_id AS b_booking_id, b.user_id AS b_user_id, b.vehicle_id AS b_vehicle_id, b.booking_date, b.return_date, b.total_amount,b.booking_status,
+               b.booking_id AS b_booking_id, b.user_id AS b_user_id, b.feed_id AS b_feed_id, b.booking_date, b.return_date, b.total_amount,b.booking_status,
                u.user_id AS u_user_id, u.first_name AS u_first_name, u.last_name AS u_last_name, u.email AS u_email,u.contact_phone AS u_contact_phone, u.address AS u_address,
-               v.vehicle_id AS v_vehicle_id, v.vehicle_spec_id AS v_vehicle_spec_id, v.rental_rate AS v_rental_rate, v.availability AS v_availability,
-               vs.vehicleSpec_id AS vs_vehicleSpec_id, vs.manufacturer, vs.model, vs.year, vs.fuel_type, vs.engine_capacity, vs.transmission, vs.seating_capacity, vs.color, vs.features
+               f.feed_id AS f_feed_id, f.feed_desc_id AS f_feed_desc_id, f.price AS f_price, f.is_active AS f_is_active,
+               fd.feedDesc_id AS fd_feedDesc_id, fd.feed_name, fd.feed_type, fd.year, fd.fuel_type, fd.engine_capacity, fd.transmission, fd.seating_capacity, fd.color, fd.description
         FROM Payments p
         LEFT JOIN Bookings b ON p.booking_id = b.booking_id
         LEFT JOIN Users u ON b.user_id = u.user_id
-        LEFT JOIN Vehicles v ON b.vehicle_id = v.vehicle_id
-        LEFT JOIN VehicleSpecifications vs ON v.vehicle_spec_id = vs.vehicleSpec_id
+        LEFT JOIN Feeds f ON b.feed_id = f.feed_id
+        LEFT JOIN FeedDescriptions fd ON f.feed_desc_id = fd.feedDesc_id
         WHERE p.payment_id = @payment_id
     `;
 
@@ -142,35 +142,29 @@ export const getPaymentByIdService = async (
 
     } : null;
 
-    const specs = row.vs_vehicleSpec_id ? {
-        vehicleSpec_id: row.vs_vehicleSpec_id,
-        manufacturer: row.manufacturer ?? null,
-        model: row.model ?? null,
-        transmission: row.transmission ?? null,
-        year: row.year ?? null,
-        fuel_type: row.fuel_type ?? null,
-        engine_capacity: row.engine_capacity ?? null,
-        seating_capacity: row.seating_capacity ?? null,
-        color: row.color ?? null,
-        features: row.features ?? null,
+    const desc = row.fd_feedDesc_id ? {
+        feedDesc_id: row.fd_feedDesc_id,
+        feed_name: row.feed_name ?? null,
+        feed_type: row.feed_type ?? null,
+        description: row.description ?? null,
     } : null;
 
-    const vehicle = row.v_vehicle_id ? {
-        vehicle_id: row.v_vehicle_id,
-        vehicle_spec_id: row.v_vehicle_spec_id,
-        rental_rate: row.v_rental_rate,
-        availability: Boolean(row.v_availability),
-        specs,
+    const feed = row.f_feed_id ? {
+        feed_id: row.f_feed_id,
+        feed_desc_id: row.f_feed_desc_id,
+        price: row.f_price,
+        is_active: Boolean(row.f_is_active),
+        desc,
     } : null;
 
     const booking = row.b_booking_id ? {
         booking_id: row.b_booking_id,
         user_id: row.b_user_id,
-        vehicle_id: row.b_vehicle_id,
+        feed_id: row.b_feed_id,
         booking_date: row.booking_date,
         return_date: row.return_date,
         total_amount: row.total_amount,
-        vehicle,
+        feed,
         user,
     } : null;
 
@@ -213,14 +207,14 @@ export const createPaymentService = async (
   payment_status: string,
   payment_date: Date,
   payment_method: string,
-  transaction_id: string
+  transaction_ref: string
 ) => {
   const db = getDbPool();
   const query = `
     INSERT INTO Payments
-      (booking_id, amount, payment_status, payment_date, payment_method, transaction_id)
+      (booking_id, amount, payment_status, payment_date, payment_method, transaction_ref)
     VALUES
-      (@booking_id, @amount, @payment_status, @payment_date, @payment_method, @transaction_id)
+      (@booking_id, @amount, @payment_status, @payment_date, @payment_method, @transaction_ref)
   `;
   await db.request()
     .input('booking_id', booking_id)
@@ -228,7 +222,7 @@ export const createPaymentService = async (
     .input('payment_status', payment_status)
     .input('payment_date', payment_date)
     .input('payment_method', payment_method)
-    .input('transaction_id', transaction_id)
+    .input('transaction_id', transaction_ref)
     .query(query);
 
   // Fetch booking and user info

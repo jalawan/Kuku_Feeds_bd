@@ -19,8 +19,8 @@ VALUES
 
 SELECT* FROM Users
 UPDATE Users
-SET role = 'USER'
-WHERE user_id = 9; 
+SET role = 'ADMIN'
+WHERE user_id = 15; 
 SELECT password FROM Users;
 
 CREATE TABLE FeedDescription(
@@ -62,14 +62,7 @@ EXEC sp_help 'Feeds';
 
 
 
-SET FOREIGN_KEYS_CHECKS =0;
-DROP TABLE Order_items;
-DROP TABLE Bookings;
-DROP TABLE SupportingTickets ;
-DROP TABLE Feeds;
 
-
-SET FOREIGN_KEY_CHECKS =1;
 
 INSERT INTO Feeds (feed_desc_id, price, stock)
 VALUES

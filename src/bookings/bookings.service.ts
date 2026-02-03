@@ -20,11 +20,12 @@ export const getAllBookingsService = async (): Promise<any[]> => {
     const query = `
         SELECT b.*, 
                u.user_id AS u_user_id, u.first_name AS u_first_name, u.last_name AS u_last_name, u.email AS u_email,u.contact_phone AS u_contact_phone,
-               f.feed_id AS f_feed_id, f.feed_name AS f_feed_name, f.feed_type AS f_feed_type, f.price AS f_price, f.stock AS f_stock, f.description AS f_description,f.is_active AS f_is_active
-              
+               f.feed_id AS f_feed_id, f.price AS f_price, f.stock AS f_stock,f.is_active AS f_is_active,
+               o.order_id AS o_order_id, o.total_amount AS o_total_amount ,o.payment_method AS o_payment_method, o.status AS o_status
         FROM Bookings b
         LEFT JOIN Users u ON b.user_id = u.user_id
         LEFT JOIN Feeds f ON b.feed_id = f.feed_id
+        LEFT JOIN Orders o ON u.user_id = o.order_id
         
         ORDER BY b.created_at DESC
     `;

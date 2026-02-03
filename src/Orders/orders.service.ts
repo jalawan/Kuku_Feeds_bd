@@ -2,11 +2,10 @@ import { getDbPool } from "../db/dbconfig.js";
 
 interface OrderResponse {
   order_id: number;
-  restaurant_id: number;
-  customer_id: number;
-  order_type: string;
-  status: string;
+  user_id: number;
   total_amount: number;
+  payment_method: string;
+  status: string;
   created_at: string;
 }
 
@@ -28,25 +27,23 @@ export const getOrderByIdService = async (order_id: number): Promise<OrderRespon
 
 // Create new order
 export const createOrderService = async (
-  restaurant_id: number,
-  customer_id: number,
-  order_type: string,
+  user_id: number,
+  total_amount: number,
+  payment_method: string,
   status: string,
-  total_amount: number
 ): Promise<string> => {
   const db = getDbPool();
   const query = `
-    INSERT INTO Orders (restaurant_id, customer_id, order_type, status, total_amount)
+    INSERT INTO Orders ( user_id, total_amount,payment_method, status)
     OUTPUT INSERTED.*
-    VALUES (@restaurant_id, @customer_id, @order_type, @status, @total_amount)
+    VALUES ( @user_id,@total_amount, @payment_method, @status )
   `;
   const result = await db
     .request()
-    .input("restaurant_id", restaurant_id)
-    .input("customer_id", customer_id)
-    .input("order_type", order_type)
-    .input("status", status)
+    .input("user_id", user_id)
     .input("total_amount", total_amount)
+    .input("payment_method", payment_method)
+    .input("status", status)
     .query(query);
 
   return result.rowsAffected[0] === 1

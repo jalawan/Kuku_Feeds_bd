@@ -34,14 +34,13 @@ export const getOrderById = async (c: Context) => {
 export const createOrder = async (c: Context) => {
   try {
     const body = await c.req.json();
-    const { restaurant_id, customer_id, order_type, status, total_amount } = body;
+    const { user_id, payment_method, status, total_amount } = body;
 
     const result = await ordersServices.createOrderService(
-      restaurant_id,
-      customer_id,
-      order_type,
-      status,
-      total_amount
+      user_id,
+      total_amount,
+      payment_method,
+      status
     );
 
     return c.json({ message: result }, 201);

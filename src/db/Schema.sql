@@ -18,9 +18,9 @@ VALUES
 ('Mary',' Wanjiku', 'mary@gmail.com', '0798765432', 'hashedpassword3', 'USER');
 
 SELECT* FROM Users
-UPDATE Users
-SET role = 'ADMIN'
-WHERE user_id = 15; 
+UPDATE Bookings
+SET total_amount = '2500'
+WHERE booking_id = 2; 
 SELECT password FROM Users;
 
 CREATE TABLE FeedDescription(
@@ -87,6 +87,7 @@ CREATE TABLE Bookings (
     CONSTRAINT fk_booking_feed FOREIGN KEY (feed_id)
         REFERENCES feeds(feed_id)
 );
+SELECT * FROM Bookings
 
 ALTER TABLE Bookings
 ADD total_amount INT 
@@ -113,7 +114,7 @@ VALUES
 (2, 16000.00, 'CASH_ON_DELIVERY', 'PAID'),
 (3, 28000.00, 'MPESA', 'PROCESSING');
 
-
+SELECT * FROM Orders
 
 CREATE TABLE Order_items (
     order_item_id INT IDENTITY(1,1) PRIMARY KEY,

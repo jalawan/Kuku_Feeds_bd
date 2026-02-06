@@ -7,9 +7,9 @@ interface BookingResponse {
     booking_id: number;
     user_id: number;
     feed_id: number;
-    booking_date: Date;
+    quantity: number;
     total_amount: number;
-    booking_status: string;
+    status: string;
     created_at: Date;
     updated_at: Date;
 }
@@ -20,7 +20,7 @@ export const getAllBookingsService = async (): Promise<any[]> => {
     const query = `
         SELECT b.*, 
                u.user_id AS u_user_id, u.first_name AS u_first_name, u.last_name AS u_last_name, u.email AS u_email,u.contact_phone AS u_contact_phone,
-               f.feed_id AS f_feed_id, f.price AS f_price, f.stock AS f_stock,f.is_active AS f_is_active,
+               f.feed_id AS f_feed_id,f.feed_desc_id AS f_feed_desc_id, f.price AS f_price, f.stock AS f_stock,f.is_active AS f_is_active,
                o.order_id AS o_order_id, o.total_amount AS o_total_amount ,o.payment_method AS o_payment_method, o.status AS o_status
         FROM Bookings b
         LEFT JOIN Users u ON b.user_id = u.user_id
@@ -50,6 +50,7 @@ export const getAllBookingsService = async (): Promise<any[]> => {
 
         const feed = row.f_feed_id ? {
             feed_id: row.f_feed_id,
+            feed_desc_id:row.f_feed_desc_id,
             order_items_id: row.oi_order_items_id,
             is_active: Boolean(row.f_is_active),
             orders,
@@ -75,13 +76,15 @@ export const getBookingsByUserIdService = async (user_id: number): Promise<any[]
         const db = getDbPool();
         const query = `
             SELECT
-                b.booking_id, b.user_id, b.feed_id, b.status,b.quantity,
+                b.booking_id, b.user_id, b.feed_id,b.status,b.quantity,
                  u.user_id AS u_user_id, u.first_name, u.last_name, u.email,  u.contact_phone,
-                f.feed_id AS f_feed_id, f.feed_name AS f_feed_name, f.feed_type AS f_feed_type, f.price AS f_price, f.stock AS f_stock, f.description AS f_description,f.is_active AS f_is_active
+                f.feed_id AS f_feed_id,f.feed_desc_id AS f_feed_desc_id ,f.price AS f_price, f.stock AS f_stock,f.is_active AS f_is_active,
+                o.order_id AS o_order_id, o.total_amount AS o_total_amount ,o.payment_method AS o_payment_method, o.status AS o_status
                 
             FROM Bookings b
             LEFT JOIN users u ON b.user_id = u.user_id 
             LEFT JOIN Feeds f ON b.feed_id = f.feed_id
+            LEFT JOIN Orders o ON u.user_id= o.order_id
             WHERE b.user_id = @user_id
             ORDER BY b.booking_id DESC
         `;
@@ -109,13 +112,13 @@ export const getBookingsByUserIdService = async (user_id: number): Promise<any[]
             },
             feed: {
                 feed_id: row.f_feed_id,
-                feed_name: row.f_feed_name,
-                feed_type:row.f_feed_type,
+                feed_desc_id:row.feed_desc_id,
                 price:row.f_price,
                 stock:row.f_stock,
-                description:row.f_description,
                 is_active: row.f_is_active
-            }
+                
+            },
+
         }));
 
     } catch (error) {
@@ -198,25 +201,25 @@ export const getBookingByIdService = async (
 export const createBookingService = async (
     user_id: number,
     feed_id: number,
-    booking_date: Date,
-    return_date: Date,
-    total_amount: number
+    quantity:number,
+    total_amount: number,
+    expire_at:Date,
+    created_at:Date,
 ): Promise<string> => {
     const db = getDbPool();
 
     const query = `
         INSERT INTO Bookings
-        (user_id, feed_id, booking_date, return_date, total_amount)
+        (user_id, feed_id, quantity, total_amount)
         VALUES
-        (@user_id, @feed_id,  @booking_date, @return_date, @total_amount)
+        (@user_id, @feed_id, quantity,@total_amount)
     `;
 
     const result = await db
         .request()
         .input("user_id", user_id)
         .input("feed_id", feed_id)
-        .input("booking_date", booking_date)
-        .input("return_date", return_date)
+        .input("quantity", quantity)
         .input("total_amount", total_amount)
         .query(query);
 
@@ -229,7 +232,7 @@ export const createBookingService = async (
                     user.email,
                     `${user.first_name} ${user.last_name}`,
                     "Booking Confirmation ✅",
-                    `Hi ${user.first_name}, your booking for vehicle ID ${feed_id} has been created from ${new Date(booking_date).toDateString()} to ${new Date(return_date).toDateString()} has been successfully created. Total amount: $${total_amount}.`
+                    `Hi ${user.first_name}, your booking for vehicle ID ${feed_id} has been created from  has been successfully created. Total amount: $${total_amount}.`
                 );
             }
         } catch (err) {
@@ -246,10 +249,10 @@ export const createBookingService = async (
 // Update booking
 export const updateBookingService = async (
     booking_id: number,
-    booking_date: Date,
+    quantity: number,
     return_date: Date,
     total_amount: number,
-    booking_status: 'paid' |'pending' |'Failed'
+    status: 'CONFIRMED' |'PENDING' |'EXPIRED'
 ): Promise<string> => {
     const db = getDbPool();
 
@@ -257,10 +260,10 @@ export const updateBookingService = async (
         UPDATE Bookings
         SET 
             
-            booking_date = @booking_date,
+            quantity = @quantity,
             return_date = @return_date,
             total_amount = @total_amount,
-            booking_status = @booking_status,
+            status = @status,
             updated_at = GETDATE()
         WHERE booking_id = @booking_id
     `;
@@ -268,10 +271,10 @@ export const updateBookingService = async (
     const result = await db
         .request()
         .input("booking_id", booking_id)
-        .input("booking_date", booking_date)
+        .input("quantity", quantity)
         .input("return_date", return_date)
         .input("total_amount", total_amount)
-        .input("booking_status", booking_status)
+        .input("status", status)
         .query(query);
 
     return result.rowsAffected[0] === 1
@@ -317,7 +320,7 @@ export const cancelBookingService = async (booking_id: number): Promise<string> 
     if (!booking) return "Booking not found";
 
     // 2️⃣ If booking is paid, initiate refund
-    if (booking.booking_status === "paid" && booking.payment_id) {
+    if (booking.booking_status === "CONFIRMED" && booking.payment_id) {
         try {
             await refundPaymentService(booking.payment_id, booking.amount);
         } catch (err: unknown) {
@@ -332,7 +335,7 @@ export const cancelBookingService = async (booking_id: number): Promise<string> 
     // 3️⃣ Update booking status to 'cancelled'
     const updateQuery = `
         UPDATE Bookings
-        SET booking_status = 'cancelled', updated_at = GETDATE()
+        SET booking_status = 'CANCELLED', updated_at = GETDATE()
         WHERE booking_id = @booking_id
     `;
     const updateResult = await db.request()
@@ -349,7 +352,7 @@ export const cancelBookingService = async (booking_id: number): Promise<string> 
 
 export const updateBookingStatusService = async (
   booking_id: number,
-  status: 'paid' | 'pending' | 'Failed'
+  status: 'CONFIRMED' | 'PENDING' | 'EXPIRED'
 ): Promise<string> => {
   const db = getDbPool();
   const query = `

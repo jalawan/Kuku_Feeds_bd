@@ -35,7 +35,7 @@ export const filterFeedsService = async (
 
   let query = `
     SELECT f.*,
-           fd.feed_name, fd.model, fd.year,fd.feed_type, fd.description, fd.imageURL
+           fd.feed_name, fd.feed_type, fd.description, fd.imageURL
     FROM Feeds f
     JOIN FeedDescription fd
       ON f.feed_desc_id = fd.feedDesc_id
@@ -82,7 +82,7 @@ export const filterFeedsService = async (
 //  Get feed by ID
 export const getfeedByIdService = async (feed_id: number): Promise<feedResponse | null> => {
     const db = getDbPool();
-    const query = `SELECT f.feed_id, f.price, f.stock,f.is_active,
+    const query = `SELECT f.feed_id,f.feed_desc_id, f.price, f.stock,f.is_active,
        fd.feedDesc_id, fd.feed_name, fd.feed_type, fd.description,fd.imageURL
 FROM Feeds f
 JOIN FeedDescription fd ON f.feed_desc_id = fd.feedDesc_id
@@ -130,7 +130,7 @@ export const createfeedService = async (
 //  Update feed by ID
 export const updatefeedService = async (
     feed_id:number,
-    feed_desc_id: string,
+    feed_desc_id: number,
     price: string,
     stock:number,
     is_active: boolean

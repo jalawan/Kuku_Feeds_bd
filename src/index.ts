@@ -12,6 +12,7 @@ import feedRoutes from './Feeds/feed.route.js'
 import paymentRoutes from './payments/payments.route.js'
 import supportTicketRoutes from './support -tickets/customer.route.js'
 import feedDescRoutes from './Feeddesc/feeddesc.route.js'
+import dataRoutes from './dashboard-data/dashboard-data.route.js'
 
 
 const app = new Hono()
@@ -40,6 +41,7 @@ app.route('/api',feedRoutes)
 app.route('/api',paymentRoutes)
 app.route('/api',supportTicketRoutes)
 app.route('/api',feedDescRoutes)
+app.route('/api',dataRoutes)
 
 
 

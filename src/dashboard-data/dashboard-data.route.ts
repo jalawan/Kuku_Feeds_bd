@@ -13,7 +13,7 @@ dataRoutes.get('/admin-dashboard', dataControllers.getAdminData)
 dataRoutes.get('/dashboard/:user_id', dataControllers.getUserDashboardById)
 
 // Get staff data by staff_id
-dataRoutes.get('/staff-dashboard', dataControllers.getStaffDashboardById)
+// dataRoutes.get('/staff-dashboard', dataControllers.getStaffDashboardById)
 
 //get staff data
 

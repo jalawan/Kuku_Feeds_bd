@@ -31,19 +31,19 @@ export const getUserDashboardById = async (c: Context) => {
     }
 }
 //get staff data by staff_id
-export const getStaffDashboardById = async (c: Context) => {
-    const staff_id = parseInt(c.req.param('staff_id'))  
-    try {
-        const result = await dashboardServices.getStaffDashboardData(staff_id);
-        if (result == null) {
-            return c.json({ error: 'Staff Data not found' }, 404);
-        }   
-        return c.json(result);
-    } catch (error) {
-        console.error('Error fetching staff data :', error);
-        return c.json({ error: 'Failed to fetch staff data' }, 500);
-    }   
-}
+// export const getStaffDashboardById = async (c: Context) => {
+//     const staff_id = parseInt(c.req.param('staff_id'))  
+//     try {
+//         const result = await dashboardServices.getStaffDashboardData(staff_id);
+//         if (result == null) {
+//             return c.json({ error: 'Staff Data not found' }, 404);
+//         }   
+//         return c.json(result);
+//     } catch (error) {
+//         console.error('Error fetching staff data :', error);
+//         return c.json({ error: 'Failed to fetch staff data' }, 500);
+//     }   
+// }
 
 
 

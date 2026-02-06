@@ -171,7 +171,7 @@ export const getUsersWithOrdersService = async ( user_id: number): Promise<any[]
         o.order_id, o.feed_type, o.quantity, o.order_date
       FROM 
         Users u 
-        LEFT JOIN Orders o ON u.user_id = o.user_id
+        LEFT JOIN Orders o ON u.user_id = o.order_id
       ORDER BY 
         u.user_id, o.order_date DESC
     `;
